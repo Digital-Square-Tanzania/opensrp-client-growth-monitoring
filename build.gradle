@@ -36,8 +36,8 @@ subprojects {
 
     group = 'org.smartregister'
 
-    ext.androidToolsBuildGradle = '3.1.4'
-    ext.androidBuildToolsVersion = '28.0.3'
+    ext.androidToolsBuildGradle = '4.2.2'
+    ext.androidBuildToolsVersion = '30.0.3'
     ext.androidMinSdkVersion = 18
     ext.androidCompileSdkVersion = 28
     ext.androidTargetSdkVersion = 28
@@ -51,12 +51,14 @@ subprojects {
         mavenCentral()
         mavenLocal()
         maven { url 'https://jitpack.io' }
-        maven { url "http://nexus.motechproject.org/content/repositories/drishti" }
-        maven { url "http://nexus.motechproject.org/content/repositories/snapshots" }
         maven { url "http://acra.googlecode.com/svn/repository/releases" }
         maven { url "https://repo.maven.apache.org/maven2" }
         maven { url "http://cloudant.github.io/cloudant-sync-eap/repository" }
-        maven { url 'https://dl.bintray.com/ibm-watson-health/ibm-fhir-server-releases'}
+        maven { url 'https://dl.bintray.com/ibm-watson-health/ibm-fhir-server-releases' }
+    }
+
+    configurations.all {
+        resolutionStrategy.force 'net.zetetic:sqlcipher-android:4.5.4'
     }
 
     // Improve build server performance by allowing disabling of pre-dexing
