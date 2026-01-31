@@ -2,7 +2,7 @@ package org.smartregister.growthmonitoring.repository;
 
 import android.database.Cursor;
 
-import net.sqlcipher.database.SQLiteDatabase;
+import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
 import org.opensrp.api.constants.Gender;
 import org.smartregister.growthmonitoring.domain.HeightZScore;
