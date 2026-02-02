@@ -21,6 +21,10 @@ jacoco {
     toolVersion = "0.8.5"
 }
 
+// Decide which variant to publish based on whether this is a release build
+def publicationVariant = isReleaseBuild() ? "release" : "debug"
+def publicationBuildTaskName = "assemble${publicationVariant.capitalize()}"
+
 android {
     compileSdkVersion androidCompileSdkVersion
     buildToolsVersion androidBuildToolsVersion
@@ -100,7 +104,9 @@ tasks.withType(Test) {
 }
 
 def githubProperties = new Properties()
-githubProperties.load(new FileInputStream(rootProject.file("github.properties")))
+if (rootProject.file("github.properties").exists()) {
+    githubProperties.load(new FileInputStream(rootProject.file("github.properties")))
+}
 
 def getVersionName = { ->
     return VERSION_NAME
@@ -128,7 +134,9 @@ publishing {
             groupId 'org.smartregister'
             artifactId getArtificatId()
             version getVersionName()
-            artifact("$buildDir/outputs/aar/${getArtificatId()}-release.aar")
+            // Gradle names the generated AAR after the module, not the Maven artifactId.
+            // Point to the actual file that assemble{Variant} produces.
+            artifact("$buildDir/outputs/aar/${project.name}-${publicationVariant}.aar")
 
             pom.withXml {
                 final dependenciesNode = asNode().appendNode('dependencies')
@@ -162,6 +170,13 @@ publishing {
     }
 }
 
+// Ensure the correct AAR variant is built before publishing
+afterEvaluate {
+    tasks.matching { it.name == "publishBarPublicationToGitHubPackagesRepository" }.configureEach {
+        dependsOn publicationBuildTaskName
+    }
+}
+
 
 allprojects {
     repositories {
@@ -169,6 +184,14 @@ allprojects {
         maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
         mavenCentral()
         mavenLocal()
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/Digital-Square-Tanzania/opensrp-client-core")
+            credentials {
+                username = githubProperties['gpr.usr'] ?: System.getenv("GPR_USER")
+                password = githubProperties['gpr.key'] ?: System.getenv("GPR_API_KEY")
+            }
+        }
     }
 }
 
